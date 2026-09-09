@@ -1,0 +1,111 @@
+---
+- name: Ship Pi-hole and host metrics to Grafana Cloud
+  hosts: pihole_hosts
+  become: yes
+  vars:
+    pihole_exporter_arch: linux-arm
+
+  tasks:
+    - name: Fail on unsupported architecture
+      assert:
+        that: ansible_architecture == "aarch64"
+        fail_msg: >-
+          Grafana Alloy's apt package only ships for arm64.
+          Install a 64-bit Raspberry Pi OS on this host before running this playbook.
+
+    - name: Create pihole_exporter user
+      user:
+        name: pihole_exporter
+        shell: /usr/sbin/nologin
+
+    - name: Download pihole_exporter binary
+      get_url:
+        url: "https://github.com/eko/pihole-exporter/releases/download/v{{ pihole_exporter_version }}/pihole_exporter-{{ pihole_exporter_arch }}"
+        dest: /usr/local/bin/pihole_exporter
+        mode: "0755"
+
+    - name: Create /etc/pihole_exporter
+      file:
+        path: /etc/pihole_exporter
+        state: directory
+        mode: "0750"
+        owner: root
+        group: pihole_exporter
+
+    - name: Write pihole_exporter environment file
+      template:
+        src: templates/pihole-exporter.env.j2
+        dest: /etc/pihole_exporter/pihole_exporter.env
+        owner: root
+        group: pihole_exporter
+        mode: "0640"
+      notify: restart pihole_exporter
+
+    - name: Create pihole_exporter systemd service
+      template:
+        src: templates/pihole-exporter.service.j2
+        dest: /etc/systemd/system/pihole_exporter.service
+        mode: "0644"
+      notify: restart pihole_exporter
+
+    - name: Enable and start pihole_exporter
+      systemd:
+        daemon_reload: yes
+        name: pihole_exporter
+        enabled: yes
+        state: started
+
+    - name: Add Grafana apt repository
+      deb822_repository:
+        name: grafana
+        types: deb
+        uris: https://apt.grafana.com
+        suites: stable
+        components: main
+        signed_by: https://apt.grafana.com/gpg.key
+        install_python_debian: true
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Grafana Alloy
+      apt:
+        name: alloy
+        state: present
+
+    - name: Write Alloy config
+      template:
+        src: templates/alloy-config.alloy.j2
+        dest: /etc/alloy/config.alloy
+        owner: root
+        group: alloy
+        mode: "0640"
+      notify: restart alloy
+
+    - name: Write Alloy environment file
+      template:
+        src: templates/alloy-default.j2
+        dest: /etc/default/alloy
+        owner: root
+        group: root
+        mode: "0600"
+      notify: restart alloy
+
+    - name: Enable and start Alloy
+      systemd:
+        daemon_reload: yes
+        name: alloy
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: restart pihole_exporter
+      systemd:
+        name: pihole_exporter
+        state: restarted
+
+    - name: restart alloy
+      systemd:
+        name: alloy
+        state: restarted

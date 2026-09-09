@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish Pi Camera (rpicam-vid, hardware h264) to mediamtx as RTSP
+After=network.target mediamtx.service
+Wants=mediamtx.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash -c '/usr/bin/rpicam-vid -t 0 --codec h264 --inline --bitrate {{ camera_bitrate }} --rotation {{ camera_rotation }} --width {{ camera_width }} --height {{ camera_height }} --framerate {{ camera_framerate }} --nopreview -n -o - | /usr/bin/ffmpeg -f h264 -i - -c:v copy -f rtsp rtsp://127.0.0.1:{{ mediamtx_rtsp_port }}/{{ camera_path }}'
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target

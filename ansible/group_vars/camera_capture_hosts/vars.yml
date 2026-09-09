@@ -1,0 +1,17 @@
+---
+# mediamtx (https://github.com/bluenviron/mediamtx) - RTSP server
+mediamtx_version: "1.20.1"
+mediamtx_arch: armv6
+mediamtx_rtsp_port: 8554
+
+# Pi Camera capture, published as RTSP via picam-bridge.service.
+# rpicam-vid encodes h264 in hardware, ffmpeg only remuxes to RTSP -
+# a Pi Zero's single ARM11 core cannot software-encode this in real time.
+camera_path: cam2
+# 1920x1080 matches the sensor's native binned mode (up to ~47fps), so this
+# is not an extra load on the Pi - it was just being downscaled to 720p before.
+camera_width: 1920
+camera_height: 1080
+camera_framerate: 30
+camera_bitrate: 6000000
+camera_rotation: 180

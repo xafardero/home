@@ -1,0 +1,52 @@
+mqtt:
+  enabled: false
+
+detectors:
+  ov:
+    type: {{ frigate_detector_type }}
+    device: CPU
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+go2rtc:
+  streams:
+{% for camera in frigate_cameras %}
+    {{ camera.name }}:
+      - "{{ camera.rtsp_url }}"
+{% endfor %}
+
+cameras:
+{% for camera in frigate_cameras %}
+  {{ camera.name }}:
+    ffmpeg:
+      inputs:
+        - path: "rtsp://127.0.0.1:8554/{{ camera.name }}"
+          roles:
+            - detect
+    detect:
+      enabled: true
+      width: {{ camera.detect_width }}
+      height: {{ camera.detect_height }}
+      fps: {{ camera.detect_fps }}
+    record:
+      enabled: false
+    snapshots:
+      enabled: false
+{% endfor %}
+
+# To enable Intel Quick Sync hardware decoding later, add per-camera:
+#   ffmpeg:
+#     hwaccel_args: preset-vaapi
+# and pass /dev/dri through to the container.
+#
+# To use a Coral USB/M.2 detector instead of OpenVINO, replace the
+# detectors block above with:
+#   coral:
+#     type: edgetpu
+#     device: usb

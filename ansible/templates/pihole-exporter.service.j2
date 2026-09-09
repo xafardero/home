@@ -1,0 +1,11 @@
+[Unit]
+Description=Pi-hole Prometheus exporter
+After=network.target
+
+[Service]
+User=pihole_exporter
+EnvironmentFile=/etc/pihole_exporter/pihole_exporter.env
+ExecStart=/usr/local/bin/pihole_exporter
+
+[Install]
+WantedBy=default.target

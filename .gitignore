@@ -1,1 +1,3 @@
 admin-web.txt
+.vault_pass*
+ansible/group_vars/pihole_hosts/vault.yml

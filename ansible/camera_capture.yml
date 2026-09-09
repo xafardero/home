@@ -1,0 +1,99 @@
+---
+- name: Publish the Pi Camera as RTSP via mediamtx
+  hosts: camera_capture_hosts
+  become: yes
+  tasks:
+    - name: Stop and disable motionEye
+      systemd:
+        name: motioneye
+        state: stopped
+        enabled: no
+      ignore_errors: yes
+
+    - name: Remove motioneye pip package
+      pip:
+        name: motioneye
+        state: absent
+        executable: pip3
+
+    - name: Remove motion apt package
+      apt:
+        name: motion
+        state: absent
+
+    - name: Create mediamtx user
+      user:
+        name: mediamtx
+        shell: /usr/sbin/nologin
+
+    - name: Download mediamtx
+      get_url:
+        url: "https://github.com/bluenviron/mediamtx/releases/download/v{{ mediamtx_version }}/mediamtx_v{{ mediamtx_version }}_linux_{{ mediamtx_arch }}.tar.gz"
+        dest: /tmp/mediamtx.tar.gz
+
+    - name: Extract mediamtx
+      unarchive:
+        src: /tmp/mediamtx.tar.gz
+        dest: /opt/
+        remote_src: yes
+
+    - name: Install mediamtx binary
+      copy:
+        remote_src: yes
+        src: /opt/mediamtx
+        dest: /usr/local/bin/mediamtx
+        mode: "0755"
+
+    - name: Create /etc/mediamtx
+      file:
+        path: /etc/mediamtx
+        state: directory
+        mode: "0755"
+
+    - name: Write mediamtx config
+      template:
+        src: templates/mediamtx.yml.j2
+        dest: /etc/mediamtx/mediamtx.yml
+        mode: "0644"
+      notify: restart mediamtx
+
+    - name: Create mediamtx systemd service
+      template:
+        src: templates/mediamtx.service.j2
+        dest: /etc/systemd/system/mediamtx.service
+        mode: "0644"
+      notify: restart mediamtx
+
+    - name: Enable and start mediamtx
+      systemd:
+        daemon_reload: yes
+        name: mediamtx
+        enabled: yes
+        state: started
+
+    - name: Update picam-bridge to publish RTSP instead of v4l2loopback
+      template:
+        src: templates/picam-bridge.service.j2
+        dest: /etc/systemd/system/picam-bridge.service
+        mode: "0644"
+      notify: restart picam-bridge
+
+    - name: Enable and start picam-bridge
+      systemd:
+        daemon_reload: yes
+        name: picam-bridge
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: restart mediamtx
+      systemd:
+        daemon_reload: yes
+        name: mediamtx
+        state: restarted
+
+    - name: restart picam-bridge
+      systemd:
+        daemon_reload: yes
+        name: picam-bridge
+        state: restarted

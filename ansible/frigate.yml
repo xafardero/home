@@ -1,0 +1,72 @@
+---
+- name: Deploy Frigate NVR
+  hosts: camera_hosts
+  become: yes
+  tasks:
+    - name: Add Docker apt repository
+      deb822_repository:
+        name: docker
+        types: deb
+        uris: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}"
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: stable
+        architectures: "{{ 'amd64' if ansible_facts['architecture'] == 'x86_64' else ansible_facts['architecture'] }}"
+        signed_by: "https://download.docker.com/linux/{{ ansible_facts['distribution'] | lower }}/gpg"
+        install_python_debian: true
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Docker Engine
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - python3-docker
+        state: present
+
+    - name: Add ansible_user to the docker group
+      user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: yes
+
+    - name: Create Frigate directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ frigate_config_dir }}"
+        - "{{ frigate_media_dir }}"
+
+    - name: Write Frigate config
+      template:
+        src: templates/frigate-config.yml.j2
+        dest: "{{ frigate_config_dir }}/config.yml"
+        mode: "0644"
+      notify: restart frigate
+
+    - name: Run Frigate container
+      community.docker.docker_container:
+        name: frigate
+        image: "ghcr.io/blakeblackshear/frigate:{{ frigate_version }}"
+        state: started
+        restart_policy: unless-stopped
+        shm_size: "{{ frigate_shm_size }}"
+        published_ports:
+          - "{{ frigate_ui_port }}:8971"
+        volumes:
+          - "{{ frigate_config_dir }}:/config"
+          - "{{ frigate_media_dir }}:/media/frigate"
+        tmpfs:
+          - "/tmp/cache:size=1000000000"
+
+  handlers:
+    - name: restart frigate
+      community.docker.docker_container:
+        name: frigate
+        state: started
+        restart: true

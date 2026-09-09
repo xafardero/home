@@ -1,0 +1,6 @@
+---
+# Copy this file to vault.yml and fill in real values:
+#   cp vault.yml.example vault.yml
+# vault.yml is gitignored - it never gets committed, this repo is public.
+vault_pihole_password: "changeme"
+vault_grafana_cloud_api_key: "changeme"
