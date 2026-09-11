@@ -1,17 +1,10 @@
-# 🫓 Pi-hole
+# 🫓 xabits
 
-Create folders in the raspberry
-``` bash
-sudo mkdir -p /var/pihole/dnsmasq
-sudo mkdir -p /var/pihole/etc
-```
+Habit tracker (`xafardero/xabits`), served at `https://xabits.xafardero.us`.
 
-To create the secret with the password for the admin web interface
-``` bash
-kubectl -n hole create secret generic pi-hole --from-file=admin-web.txt
-```
+`ingress.yml` routes through the shared Traefik ingress and gets its cert from cert-manager. Because Traefik's own primary IP sits on MetalLB's unreachable legacy pool (see `metallb/README.md`), `traefik-loadbalancer.yml` gives this ingress path its own dedicated, LAN-reachable `LoadBalancer` Service (`kube-system/traefik-xabits`, `192.168.0.200`) that selects the Traefik pods directly — the Cloudflare DNS record for `xabits.xafardero.us` points there.
 
-To get the password for the admin web interface
+Deploy:
 ```bash
-kubectl get secret -n hole pi-hole -o jsonpath="{.data.admin-web\.txt}" | base64 --decode
+kubectl apply -f xabits/namespace.yml && kubectl apply -f xabits/
 ```
