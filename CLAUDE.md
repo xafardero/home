@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a personal home-lab infrastructure repo, not an application codebase. It holds two kinds of declarative config:
 
-- **Kubernetes manifests** (raw YAML, no Helm/Kustomize) for apps and cluster components running on a home k3s-style cluster.
+- **Kubernetes manifests** (raw YAML, no Helm/Kustomize) for apps and cluster components running on a home k3s-style cluster. Upstream Helm charts are consumed only via k3s's `HelmChart` custom resource (see `homarr/helm-chart.yml`), never a hand-run `helm install`, so everything still deploys with `kubectl apply`.
 - **Ansible playbooks** (`ansible/`) for configuring hosts that live *outside* the cluster (Raspberry Pi nodes, a standalone Pi-hole box, camera boards).
 
 There is no build step, package manager, or test suite — "correctness" means valid YAML that matches Kubernetes schemas, and playbooks that target the right inventory group.
