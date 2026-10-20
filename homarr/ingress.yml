@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: homarr-ingress
+  namespace: homarr
+  annotations:
+    cert-manager.io/acme-challenge-type: dns01
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    cert-manager.io/dns01-provider: cloudflare
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: homarr.xafardero.us
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: homarr
+            port:
+              number: 7575
+  tls:
+    - hosts:
+        - homarr.xafardero.us
+      secretName: homarr-tls
