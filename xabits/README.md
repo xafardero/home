@@ -1,10 +1,16 @@
-# 🫓 xabits
+# xabits
 
-Habit tracker (`xafardero/xabits`), served at `https://xabits.xafardero.us`.
+Habit tracker (`xafardero/xabits`) at `https://xabits.xafardero.us`.
 
-`ingress.yml` routes through the shared Traefik ingress and gets its cert from cert-manager. Because Traefik's own primary IP sits on MetalLB's unreachable legacy pool (see `metallb/README.md`), `traefik-loadbalancer.yml` gives this ingress path its own dedicated, LAN-reachable `LoadBalancer` Service (`kube-system/traefik-xabits`, `192.168.0.200`) that selects the Traefik pods directly — the Cloudflare DNS record for `xabits.xafardero.us` points there.
+The Kubernetes `Ingress` requests its certificate through cert-manager. `traefik-loadbalancer.yml` creates `kube-system/traefik-xabits` at `192.168.0.200`, a reachable Traefik entrypoint that selects the Traefik pods directly.
 
-Deploy:
+## Deploy
+
 ```bash
-kubectl apply -f xabits/namespace.yml && kubectl apply -f xabits/
+kubectl apply -f xabits/namespace.yml
+kubectl apply -f xabits/
+kubectl get pods -n xabits
+kubectl get endpoints -n xabits xabits-service
 ```
+
+Point the Cloudflare DNS record for `xabits.xafardero.us` at `192.168.0.200`.

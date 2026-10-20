@@ -1,30 +1,14 @@
 # NAS HTTPS proxy
 
-## Access
+Traefik exposes the NAS portal at `https://nas.home.xafardero.us/portal/`. HTTP redirects to HTTPS. Do not use the NAS's direct `https://192.168.0.13:8001/portal/` address because it uses a self-signed certificate.
 
-Use `https://nas.home.xafardero.us/portal/`.
+The proxy terminates the Let's Encrypt certificate and sends HTTPS to the external NAS endpoint at `192.168.0.13:8001`. Pi-hole maps the private name to reachable Traefik address `192.168.0.200`.
 
-Do not use the NAS's direct `https://192.168.0.13:8001/portal/` endpoint: it
-uses a self-signed certificate and browsers will mark it insecure. HTTP on the
-named endpoint redirects to HTTPS.
-
-## Architecture
-
-Traefik terminates the publicly trusted Let's Encrypt certificate for
-`nas.home.xafardero.us` and proxies encrypted traffic to the NAS on the LAN.
-
-Pi-hole resolves this private name to Traefik's reachable MetalLB address
-(`192.168.0.200`). The record is managed by
-`ansible/pihole_local_dns.yml`.
-
-Apply the proxy manifests:
+## Deploy and verify
 
 ```bash
 kubectl apply -f nas/
-```
-
-Apply the Pi-hole records:
-
-```bash
 ansible-playbook -i ansible/inventory.ini ansible/pihole_local_dns.yml
+kubectl get endpointslice -n nas nas-backend
+kubectl get certificate -n nas nas-tls
 ```

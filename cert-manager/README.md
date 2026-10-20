@@ -1,42 +1,33 @@
-# Cert Manager
+# cert-manager
 
-Manages TLS certificates via [Let's Encrypt](https://letsencrypt.org/) using the [Cloudflare DNS-01 challenge](https://cert-manager.io/docs/configuration/acme/dns01/cloudflare/). Two `ClusterIssuer` resources are provided: one for staging (testing) and one for production.
+cert-manager issues TLS certificates with Let's Encrypt and Cloudflare DNS-01. This directory defines the `letsencrypt-staging` and `letsencrypt-prod` `ClusterIssuer` resources.
 
-## Installation
+## Install
 
-### 1. Install cert-manager
+1. Install cert-manager and create its namespace if the upstream manifest has not already done so:
 
-```sh
-kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.20.0/cert-manager.yaml
-```
+   ```bash
+   kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.20.0/cert-manager.yaml
+   kubectl apply -f cert-manager/namespace.yaml
+   ```
 
-### 2. Create the Cloudflare API token secret
+2. Create the Cloudflare token locally. It must have DNS edit access for the relevant zone and must not be committed.
 
-```sh
-kubectl create secret generic cloudflare-api-token \
-  --namespace=cert-manager \
-  --from-literal=api-token=<YOUR_CLOUDFLARE_API_TOKEN>
-```
+   ```bash
+   kubectl create secret generic cloudflare-api-token \
+     --namespace cert-manager \
+     --from-literal=api-token='<CLOUDFLARE_API_TOKEN>'
+   ```
 
-### 3. Apply the ClusterIssuers
+3. Apply and verify the issuers:
 
-```sh
-kubectl apply -f issuer.yml
-```
+   ```bash
+   kubectl apply -f cert-manager/issuer.yml
+   kubectl get clusterissuer
+   ```
 
-Verify both issuers are ready:
+## Use an issuer
 
-```sh
-kubectl get clusterissuer
-```
+Use `letsencrypt-staging` first. Its certificates are untrusted but avoid production rate limits. After DNS-01 issuance succeeds, switch the resource to `letsencrypt-prod`.
 
-## Usage
-
-Reference the appropriate issuer in your `Certificate` or `Ingress` resources:
-
-| Issuer name | Purpose |
-|-------------|---------|
-| `letsencrypt-staging` | Testing — issues untrusted certificates, not subject to rate limits |
-| `letsencrypt-prod` | Production — issues trusted certificates |
-
-Use `letsencrypt-staging` first to confirm DNS and ACME configuration is correct before switching to `letsencrypt-prod`.
+DNS-01 validates DNS ownership only. Also check the backing service endpoints before treating a Ready certificate as proof that an app is reachable.

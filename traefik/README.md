@@ -1,20 +1,27 @@
-🔧 Step 5: Deploy Traefik ingress
+# Traefik
 
-This cluster actually runs Traefik as **k3s's built-in addon**, not a manually-run Helm install. k3s installs it itself via a `HelmChart` custom resource (`kubectl get helmchart -n kube-system traefik`), owned by a `k3s.cattle.io/v1 Addon`, applied through k3s's own helm-controller. Don't `helm install traefik traefik/traefik` by hand — it creates a second, unmanaged release that conflicts with k3s's on the same `Service`/`Deployment` names.
+Traefik is the k3s built-in addon. k3s owns its `HelmChart`, install Job, Helm release, Service, and Deployment.
 
-Check it's running:
+## Check the addon
 
+```bash
+kubectl get helmchart -n kube-system traefik
 kubectl get pods -n kube-system -l app.kubernetes.io/name=traefik
 kubectl get svc -n kube-system traefik
+```
 
-## If Traefik's pods disappear
+Do **not** run `helm install traefik traefik/traefik`. It creates a second release that conflicts with k3s-managed resources.
 
-The `HelmChart`/install `Job`/Helm release can all report healthy even after someone deletes the actual `Deployment` out-of-band (this happened once — see repo history). To repair, force k3s to re-run the existing install rather than creating a new release:
+## Restore missing pods
 
+If the HelmChart, Job, and Helm release look healthy but the Deployment or pods are missing, delete only the k3s install Job:
+
+```bash
 kubectl delete job -n kube-system helm-install-traefik
+```
 
-The Job is owned by the `traefik` `HelmChart` resource, so k3s recreates it immediately and re-runs `helm upgrade` against the existing `traefik` release — idempotent, no conflicting release.
+k3s recreates the Job and runs `helm upgrade` against the existing release.
 
-## MetalLB IP
+## Reachable ingress addresses
 
-Traefik's primary `Service` (`kube-system/traefik`) gets its external IP from MetalLB's `default-address-pool`, which is a legacy, LAN-unreachable range (see `metallb/README.md`). Apps that need a working HTTPS entrypoint should not rely on that IP — see `xabits/traefik-loadbalancer.yml` for the pattern of giving an app its own dedicated, reachable `LoadBalancer` Service that selects the Traefik pods directly.
+The primary `kube-system/traefik` Service uses legacy MetalLB address `10.0.0.50`, which is unreachable from the real LAN. Apps requiring reachable HTTPS use a dedicated `LoadBalancer` Service that selects Traefik pods directly; see `xabits/traefik-loadbalancer.yml`.

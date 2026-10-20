@@ -1,48 +1,34 @@
 # Availability monitoring
 
-This directory probes the LAN from Kubernetes every minute and remote-writes
-`probe_*` metrics to Grafana Cloud. The Terraform in
-[`../../grafana/availability-alerting`](../../grafana/availability-alerting)
-creates the Telegram contact point, alert rules, and notification policy.
+Blackbox Exporter probes LAN services every 60 seconds. Grafana Alloy remote-writes `probe_*` metrics to Grafana Cloud. Alerting Terraform is in [`../../grafana/availability-alerting`](../../grafana/availability-alerting/README.md).
 
-## Targets
+## Probed targets
 
 | Name | Target | Check |
 | --- | --- | --- |
-| Pi-hole | `192.168.0.15:8880/admin/` | HTTP |
-| Frigate | `192.168.0.35:8971/` | HTTP |
-| cam1 | `192.168.0.38:554` | RTSP TCP port |
-| cam2 | `192.168.0.37:8554` | RTSP TCP port |
+| Pi-hole | `192.168.0.15:8880/admin/` | HTTP 2xx |
+| Frigate | `192.168.0.35:8971/` | HTTP 2xx |
+| cam1 | `192.168.0.38:554` | TCP connect |
+| cam2 | `192.168.0.37:8554` | TCP connect |
 
 ## Deploy
 
-1. Create the untracked secret from the example. Use a Grafana Cloud Metrics
-   Publisher token; do not reuse a Grafana UI/API token.
+1. Create the ignored Grafana Cloud secret from the example:
 
    ```bash
    cp monitoring/availability/grafana-cloud-secret.yml.example \
      monitoring/availability/grafana-cloud-secret.yml
+   $EDITOR monitoring/availability/grafana-cloud-secret.yml
    ```
 
-2. Fill in the secret, then apply the code:
+2. Apply the monitoring namespace and manifests:
 
    ```bash
    kubectl apply -f monitoring/namespace.yaml
    kubectl apply -f monitoring/availability/
+   kubectl get pods -n monitoring
    ```
 
-3. Configure the Grafana resources with Terraform:
+3. Provision Grafana alerting with the Terraform directory above.
 
-   ```bash
-   cd grafana/availability-alerting
-   cp terraform.tfvars.example terraform.tfvars
-   # Fill in terraform.tfvars from local secrets, then:
-   terraform init
-   terraform plan
-   terraform apply
-   ```
-
-4. Test one target at a time. An alert fires after five failed minutes and a
-   resolved Telegram message is sent when the target returns.
-
-The secret files are deliberately ignored by Git.
+An alert fires after five failed probes (about five minutes) and sends a resolved Telegram notification after recovery.

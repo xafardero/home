@@ -1,10 +1,16 @@
-# 👋 hola
+# hola
 
-Test echo page (`hashicorp/http-echo`), served at `https://hola.xafardero.us`.
+A `hashicorp/http-echo` test service at `https://hola.xafardero.us`.
 
-Same pattern as `xabits/`: `ingress.yml` routes through the shared Traefik ingress with a cert-manager cert, and `traefik-loadbalancer.yml` gives it its own LAN-reachable Traefik entrypoint (`kube-system/traefik-hola`, `192.168.0.201`). The Cloudflare DNS record for `hola.xafardero.us` must point there.
+`ingress.yml` routes to the app through Traefik and requests a Let's Encrypt certificate through cert-manager. `traefik-loadbalancer.yml` creates `kube-system/traefik-hola` at `192.168.0.201`, because Traefik's primary MetalLB address is unreachable on the LAN.
 
-Deploy:
+## Deploy
+
 ```bash
-kubectl apply -f hola/namespace.yml && kubectl apply -f hola/
+kubectl apply -f hola/namespace.yml
+kubectl apply -f hola/
+kubectl get pods -n hola
+kubectl get endpoints -n hola hola-service
 ```
+
+Point the Cloudflare DNS record for `hola.xafardero.us` at `192.168.0.201`.

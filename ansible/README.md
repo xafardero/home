@@ -1,33 +1,37 @@
-# 🤖 Ansible
+# Ansible host configuration
 
-Configuration for hosts that live outside the Kubernetes cluster.
+Playbooks here configure machines outside Kubernetes. Inventory groups and their targets are in `inventory.ini`.
 
-* `pi_config.yml` — installs `node_exporter` on the cluster's Raspberry Pi nodes (`raspberry_pis` group), scraped by the in-cluster [Prometheus](../monitoring/prometheus/).
-* `grafana_cloud_metrics.yml` — ships host + Pi-hole metrics from the standalone Pi-hole Raspberry Pi (`pihole_hosts` group) to Grafana Cloud. See [pi-hole/grafana-cloud-metrics.md](../pi-hole/grafana-cloud-metrics.md) for the full walkthrough.
-* `pihole_local_dns.yml` — manages private `home.xafardero.us` DNS records on the standalone Pi-hole.
-* `camera_capture.yml` — on the `camera_capture_hosts` group (Raspberry Pi Zero boards with a Pi Camera), removes motionEye and publishes the camera as RTSP instead: `rpicam-vid` encodes h264 in hardware and `ffmpeg` remuxes it (no software transcoding - a Pi Zero's single core can't do that in real time) into [mediamtx](https://github.com/bluenviron/mediamtx), a native RTSP server.
-* `frigate.yml` — deploys [Frigate](https://frigate.video) (NVR with object detection) on the `camera_hosts` group for live-view-only monitoring of the RTSP cameras; recording/retention is disabled. Frigate ships no native package, so this is the one playbook that installs Docker and runs a container — everything else in `ansible/` is native binaries/systemd. Requires the `community.docker` collection:
-  ```bash
-  ansible-galaxy collection install -r ansible/requirements.yml
-  ```
-  Web UI at `http://<camera_host>:8971` — Frigate generates an admin password on first boot, printed via `docker logs frigate`.
+| Playbook | Target group | Purpose |
+| --- | --- | --- |
+| `pi_config.yml` | `raspberry_pis` | Install node_exporter for in-cluster Prometheus. |
+| `grafana_cloud_metrics.yml` | `pihole_hosts` | Send host and Pi-hole metrics to Grafana Cloud. |
+| `pihole_local_dns.yml` | `pihole_hosts` | Manage LAN-only Pi-hole DNS records. |
+| `camera_capture.yml` | `camera_capture_hosts` | Publish Pi Camera video as RTSP through mediamtx. |
+| `frigate.yml` | `camera_hosts` | Run Frigate in Docker for live-view monitoring. |
+
+## Run a playbook
+
+```bash
+ansible-playbook -i ansible/inventory.ini ansible/<playbook>.yml
+```
+
+Install the Docker collection before running `frigate.yml`:
+
+```bash
+ansible-galaxy collection install -r ansible/requirements.yml
+```
+
+Frigate's web UI is at `http://<camera-host>:8971`. Get its generated first-boot admin password with `docker logs frigate` on that host.
 
 ## Secrets
 
-This repo is public, so secrets never get committed. Group vars that need real credentials live in
-`group_vars/<group>/vault.yml`, which is gitignored — it only ever exists on your machine. Each such group ships a
-`vault.yml.example` showing the expected keys — copy it and fill in real values:
+Create local vault files from their examples; real files are ignored by Git:
 
 ```bash
-cp ansible/group_vars/pihole_hosts/vault.yml.example ansible/group_vars/pihole_hosts/vault.yml
+cp ansible/group_vars/pihole_hosts/vault.yml.example \
+  ansible/group_vars/pihole_hosts/vault.yml
 $EDITOR ansible/group_vars/pihole_hosts/vault.yml
 ```
 
-`vault.yml` will never show up in `git status` as anything other than ignored — if it ever does, stop and check
-`.gitignore` before committing.
-
-## Running a playbook
-
-```bash
-ansible-playbook -i ansible/inventory.ini ansible/grafana_cloud_metrics.yml
-```
+If a `vault.yml` appears in `git status` instead of being ignored, stop and fix `.gitignore` before committing.

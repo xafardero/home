@@ -1,30 +1,14 @@
 # Pi-hole HTTPS proxy
 
-## Access
+Traefik exposes the standalone Pi-hole admin UI at `https://pi.home.xafardero.us/admin/login`. HTTP redirects to HTTPS. Do not use the direct `http://192.168.0.15:8880/admin/login` endpoint.
 
-Use `https://pi.home.xafardero.us/admin/login`.
+The proxy terminates the Let's Encrypt certificate and sends HTTP to the Pi-hole endpoint at `192.168.0.15:8880`. Pi-hole maps the private name to reachable Traefik address `192.168.0.200`.
 
-Do not use the direct `http://192.168.0.15:8880/admin/login` endpoint. Traefik
-redirects HTTP to HTTPS and terminates a publicly trusted Let's Encrypt
-certificate.
-
-## Architecture
-
-Pi-hole serves HTTP on the LAN. Traefik proxies it behind HTTPS at
-`pi.home.xafardero.us`.
-
-Pi-hole resolves this private name to Traefik's reachable MetalLB address
-(`192.168.0.200`). The record is managed by
-`ansible/pihole_local_dns.yml`.
-
-Apply the proxy manifests:
+## Deploy and verify
 
 ```bash
 kubectl apply -f pihole-proxy/
-```
-
-Apply the Pi-hole records:
-
-```bash
 ansible-playbook -i ansible/inventory.ini ansible/pihole_local_dns.yml
+kubectl get endpointslice -n pihole-proxy pihole-backend
+kubectl get certificate -n pihole-proxy pihole-tls
 ```
