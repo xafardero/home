@@ -1,3 +1,9 @@
 admin-web.txt
 .vault_pass*
 ansible/group_vars/pihole_hosts/vault.yml
+# Local secrets for availability monitoring
+monitoring/availability/grafana-cloud-secret.yml
+grafana/availability-alerting/terraform.tfvars
+grafana/availability-alerting/*.tfstate
+grafana/availability-alerting/*.tfstate.*
+grafana/availability-alerting/.terraform/
