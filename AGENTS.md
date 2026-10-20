@@ -6,7 +6,7 @@ This file provides guidance to coding agents working in this repository.
 
 This is a personal home-lab infrastructure repo, not an application codebase. It holds two kinds of declarative config:
 
-- **Kubernetes manifests** (raw YAML, no Helm/Kustomize) for apps and cluster components running on a home k3s-style cluster. Upstream Helm charts are consumed only via k3s's `HelmChart` custom resource (see `homarr/helm-chart.yml`), never a hand-run `helm install`, so everything still deploys with `kubectl apply`.
+- **Kubernetes manifests** (raw YAML, no Helm/Kustomize) for apps and cluster components running on a home k3s-style cluster. Upstream charts, when needed, are consumed only via k3s's `HelmChart` custom resource, never a hand-run `helm install`, so everything still deploys with `kubectl apply`.
 - **Ansible playbooks** (`ansible/`) for configuring hosts that live *outside* the cluster (Raspberry Pi nodes, a standalone Pi-hole box, camera boards).
 
 There is no build step, package manager, or test suite — "correctness" means valid YAML that matches Kubernetes schemas, and playbooks that target the right inventory group.
@@ -38,18 +38,18 @@ kubectl apply -f <app-dir>/namespace.yml && kubectl apply -f <app-dir>/
 
 ## Kubernetes manifest structure
 
-Each top-level app directory (`mealie/`, `pi-hole/`, `xabits/`, `monitoring/kube-state-metrics-configs/`, etc.) is a flat set of raw manifests, no per-app subfolders. When present, files follow this order/sequence:
+Each top-level app directory (`pi-hole/`, `xabits/`, `monitoring/kube-state-metrics-configs/`, etc.) is a flat set of raw manifests, no per-app subfolders. When present, files follow this order/sequence:
 
 `namespace.yml` → `storage-class.yml` → `persistent-volume.yml` → `persistent-volume-claim.yml` → `deployment.yml` → `service.yml` → `ingress.yml`
 
 Conventions to preserve:
 - **Namespaces are explicit** — every app has its own `namespace.yml`; check it before assuming a namespace name.
-- **Ingress pattern**: `ingressClassName: traefik`, host `<app>.xafardero.us` (the live Cloudflare-managed domain; `<app>.xaf.world` appears in some older, undeployed manifests like `mealie/` and is stale), plus `cert-manager.io/*` annotations (`acme-challenge-type: dns01`, `cluster-issuer: letsencrypt-prod` or `letsencrypt-staging`, `dns01-provider: cloudflare`) and a matching `tls` block. See `xabits/ingress.yml` as the canonical example.
+- **Ingress pattern**: `ingressClassName: traefik`, host `<app>.xafardero.us` on the live Cloudflare-managed domain, plus `cert-manager.io/*` annotations (`acme-challenge-type: dns01`, `cluster-issuer: letsencrypt-prod` or `letsencrypt-staging`, `dns01-provider: cloudflare`) and a matching `tls` block. See `xabits/ingress.yml` as the canonical example.
 - **cert-manager** (`cert-manager/`) provides two `ClusterIssuer`s — use `letsencrypt-staging` to validate DNS/ACME before switching an ingress to `letsencrypt-prod`. Note that DNS-01 issuance succeeds independently of whether Traefik or the app is actually reachable, so a `Ready` certificate is not proof the app is serving traffic — check `kubectl get endpoints` for the ingress's backing service too.
 - **MetalLB** (`metallb/`) hands out external IPs to `LoadBalancer` services. There are two `IPAddressPool`s: `default-address-pool` (`10.0.0.50-60`) is legacy and **not on the real LAN** (the cluster's actual subnet is `192.168.0.0/24`), so IPs from it are unreachable from any real client — don't allocate new services from it. `lan-address-pool` (`192.168.0.200-210`) is the real, reachable range; use it for anything new. A shared ingress host (Traefik's primary `10.0.0.50`) is also stuck on the dead pool — apps that need a real reachable HTTPS entrypoint get their own dedicated `LoadBalancer` Service selecting the Traefik pods with an IP from `lan-address-pool` (see `xabits/traefik-loadbalancer.yml`), rather than sharing Traefik's broken default IP.
 - **Traefik** is k3s's built-in ingress controller, installed via k3s's own `HelmChart` custom resource (`kubectl get helmchart -n kube-system traefik`), not a manually-run `helm install`. If Traefik's Deployment/pods go missing while the `HelmChart`/Job/Helm release still show healthy, don't reinstall via a separate `helm install` (creates a conflicting release) — delete the `kube-system/helm-install-traefik` Job instead; k3s recreates it and re-runs `helm upgrade` against the existing release.
 - **File extension**: the repo mixes `.yml` and `.yaml` — match whatever extension the target directory already uses.
-- **Persistent data**: don't convert `persistent-volume*.yml`/`persistent-volume-claim.yml` to ephemeral volumes without confirming data migration first — several apps (mealie, pi-hole) store real data on the Pi's local disk (`/var/...`, created manually per that app's README).
+- **Persistent data**: don't convert `persistent-volume*.yml`/`persistent-volume-claim.yml` to ephemeral volumes without confirming data migration first — some apps, including Pi-hole, store real data on the Pi's local disk (`/var/...`, created manually per that app's README).
 - Cluster-wide components (Traefik, MetalLB, cert-manager) affect the whole cluster — treat changes there as higher-risk than a single app's manifests.
 
 ## Ansible structure (`ansible/`)

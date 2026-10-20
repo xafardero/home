@@ -20,9 +20,7 @@ a substitute for monitoring or an application-level health check.
 | [`frigate/`](frigate/README.md) | HTTPS proxy to the LAN Frigate server | Proxy and certificate are deployed, but the HTTPS check returns **502**; the Frigate backend needs attention |
 | [`grafana/`](grafana/availability-alerting/README.md) | Terraform for Grafana Cloud alerting and Telegram notifications | Configuration only; Terraform application state is local and not tracked here |
 | [`hola/`](hola/README.md) | Small public HTTPS echo service | Working: pod is running and HTTPS returns 200 |
-| [`homarr/`](homarr/README.md) | Homelab dashboard installed through k3s `HelmChart` | Working: pod is running and HTTPS returns 200 |
-| [`home/`](home/README.md) | LAN-only service directory at `xafardero.us` | Ready to deploy: applies a Pi-hole DNS override and a dedicated Traefik address |
-| [`mealie/`](mealie/README.md) | Recipe manager manifests and local storage definitions | Not deployed in the current cluster |
+| [`home/`](home/README.md) | LAN-only service directory at `xafardero.us` | Working: pod is running and HTTPS returns 200 |
 | [`metallb/`](metallb/README.md) | LoadBalancer address pools | Working: controller and speaker are running; use the LAN pool for new services |
 | [`monitoring/`](monitoring/availability/README.md) | Availability probes and kube-state-metrics configuration | Availability Alloy and Blackbox Exporter pods are running; Grafana delivery is configured separately |
 | [`nas/`](nas/README.md) | HTTPS proxy to the LAN NAS | Working: certificate and backend endpoint are ready; HTTPS returns 200 |

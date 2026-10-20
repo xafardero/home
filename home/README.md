@@ -3,8 +3,8 @@
 A static directory for the home-lab services. It is served at
 `https://xafardero.us` **on the home LAN only**.
 
-The page links to Homarr, Xabits, Hola, Pi-hole, the NAS, Frigate, and the two
-camera RTSP addresses.
+The page links to Xabits, Hola, Pi-hole, the NAS, Frigate, and the two camera
+RTSP addresses.
 
 ## Deploy
 

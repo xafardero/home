@@ -80,12 +80,6 @@ data:
             resolved on the home network.
           </p>
           <section class="grid" aria-label="Home lab services">
-            <a class="card" href="https://homarr.xafardero.us">
-              <span class="tag">Dashboard</span>
-              <h2>Homarr</h2>
-              <p>Your home-lab dashboard.</p>
-              <code>homarr.xafardero.us</code>
-            </a>
             <a class="card" href="https://xabits.xafardero.us">
               <span class="tag">Application</span>
               <h2>Xabits</h2>
