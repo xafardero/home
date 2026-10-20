@@ -1,0 +1,10 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: nas-backend
+  namespace: nas
+spec:
+  # The NAS has a self-signed certificate. Traefik terminates the trusted
+  # certificate for clients and keeps this LAN hop encrypted.
+  insecureSkipVerify: true

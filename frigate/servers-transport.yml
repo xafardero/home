@@ -1,0 +1,10 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: frigate-backend
+  namespace: frigate
+spec:
+  # Frigate's built-in TLS certificate is self-signed. Traefik terminates the
+  # publicly trusted certificate below, then uses this encrypted LAN hop.
+  insecureSkipVerify: true

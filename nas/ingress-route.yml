@@ -1,0 +1,37 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: nas-http
+  namespace: nas
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`nas.home.xafardero.us`)
+      kind: Rule
+      middlewares:
+        - name: redirect-to-https
+      services:
+        - kind: TraefikService
+          name: noop@internal
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: nas-https
+  namespace: nas
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`nas.home.xafardero.us`)
+      kind: Rule
+      services:
+        - name: nas-backend
+          kind: Service
+          port: https
+          scheme: https
+          serversTransport: nas-backend
+  tls:
+    secretName: nas-tls

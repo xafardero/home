@@ -1,0 +1,36 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: pihole-http
+  namespace: pihole-proxy
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`pi.home.xafardero.us`)
+      kind: Rule
+      middlewares:
+        - name: redirect-to-https
+      services:
+        - kind: TraefikService
+          name: noop@internal
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: pihole-https
+  namespace: pihole-proxy
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`pi.home.xafardero.us`)
+      kind: Rule
+      services:
+        - name: pihole-backend
+          kind: Service
+          port: http
+          scheme: http
+  tls:
+    secretName: pihole-tls

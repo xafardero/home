@@ -1,0 +1,37 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: frigate-http
+  namespace: frigate
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`frigate.home.xafardero.us`)
+      kind: Rule
+      middlewares:
+        - name: redirect-to-https
+      services:
+        - kind: TraefikService
+          name: noop@internal
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: frigate-https
+  namespace: frigate
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`frigate.home.xafardero.us`)
+      kind: Rule
+      services:
+        - name: frigate-backend
+          kind: Service
+          port: https
+          scheme: https
+          serversTransport: frigate-backend
+  tls:
+    secretName: frigate-tls
