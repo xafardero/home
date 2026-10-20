@@ -1,0 +1,18 @@
+---
+- name: Manage Pi-hole local DNS records
+  hosts: pihole_hosts
+  become: yes
+
+  tasks:
+    - name: Install managed local DNS records
+      template:
+        src: templates/pihole-custom.list.j2
+        dest: /etc/pihole/hosts/custom.list
+        owner: root
+        group: root
+        mode: "0644"
+      notify: reload Pi-hole DNS
+
+  handlers:
+    - name: reload Pi-hole DNS
+      command: pihole reloaddns

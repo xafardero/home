@@ -1,0 +1,4 @@
+# Managed by ansible/pihole_local_dns.yml. Do not edit on the Pi-hole host.
+{% for record in pihole_local_dns_records | sort(attribute='name') %}
+{{ record.address }} {{ record.name }}
+{% endfor %}
