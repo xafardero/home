@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: home-page
+  namespace: home
+data:
+  index.html: |-
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#0f172a">
+        <title>xafardero.us · Home Lab</title>
+        <style>
+          :root {
+            color-scheme: dark;
+            --background: #0f172a;
+            --panel: #172554;
+            --panel-hover: #1e3a8a;
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --accent: #38bdf8;
+            --border: #334155;
+          }
+          * { box-sizing: border-box; }
+          body {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 48px 20px;
+            background: var(--background);
+            color: var(--text);
+            font: 16px/1.5 system-ui, sans-serif;
+          }
+          h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.5rem); }
+          h2 { margin: 0 0 8px; font-size: 1.25rem; }
+          p { color: var(--muted); }
+          .intro { max-width: 640px; margin: 12px 0 36px; font-size: 1.1rem; }
+          .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+          }
+          a.card {
+            display: block;
+            min-height: 166px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--panel);
+            color: inherit;
+            text-decoration: none;
+            transition: background 150ms ease, transform 150ms ease;
+          }
+          a.card:hover, a.card:focus-visible {
+            background: var(--panel-hover);
+            transform: translateY(-2px);
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+          }
+          .tag {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #0c4a6e;
+            color: #bae6fd;
+            font-size: .8rem;
+            font-weight: 700;
+          }
+          code { color: #bae6fd; word-break: break-all; }
+          footer { margin-top: 38px; color: var(--muted); font-size: .9rem; }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>Home Lab</h1>
+          <p class="intro">
+            A directory for services hosted at xafardero.us. This page is only
+            resolved on the home network.
+          </p>
+          <section class="grid" aria-label="Home lab services">
+            <a class="card" href="https://homarr.xafardero.us">
+              <span class="tag">Dashboard</span>
+              <h2>Homarr</h2>
+              <p>Your home-lab dashboard.</p>
+              <code>homarr.xafardero.us</code>
+            </a>
+            <a class="card" href="https://xabits.xafardero.us">
+              <span class="tag">Application</span>
+              <h2>Xabits</h2>
+              <p>Habit tracker.</p>
+              <code>xabits.xafardero.us</code>
+            </a>
+            <a class="card" href="https://hola.xafardero.us">
+              <span class="tag">Test service</span>
+              <h2>Hola</h2>
+              <p>Small HTTPS echo service.</p>
+              <code>hola.xafardero.us</code>
+            </a>
+            <a class="card" href="https://pi.home.xafardero.us/admin/login">
+              <span class="tag">LAN only</span>
+              <h2>Pi-hole</h2>
+              <p>DNS and network ad blocking administration.</p>
+              <code>pi.home.xafardero.us</code>
+            </a>
+            <a class="card" href="https://nas.home.xafardero.us/portal/">
+              <span class="tag">LAN only</span>
+              <h2>NAS</h2>
+              <p>Network-attached storage portal.</p>
+              <code>nas.home.xafardero.us</code>
+            </a>
+            <a class="card" href="https://frigate.home.xafardero.us">
+              <span class="tag">LAN only</span>
+              <h2>Frigate</h2>
+              <p>Camera monitoring and live view.</p>
+              <code>frigate.home.xafardero.us</code>
+            </a>
+          </section>
+        </main>
+        <footer>
+          Camera streams: <code>rtsp://cam1.home.xafardero.us:554</code> and
+          <code>rtsp://cam2.home.xafardero.us:8554</code>.
+        </footer>
+      </body>
+    </html>

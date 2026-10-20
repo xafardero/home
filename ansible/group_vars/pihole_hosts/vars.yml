@@ -9,7 +9,9 @@ pihole_password: "{{ vault_pihole_password }}"
 
 # Private names served only by Pi-hole on the home LAN.
 pihole_local_dns_records:
-  # Traefik terminates the publicly trusted TLS certificate on this LAN IP.
+  # Traefik terminates the publicly trusted TLS certificate on these LAN IPs.
+  - name: xafardero.us
+    address: 192.168.0.203
   - name: frigate.home.xafardero.us
     address: 192.168.0.200
   - name: nas.home.xafardero.us
