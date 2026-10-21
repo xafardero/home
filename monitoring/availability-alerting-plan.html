@@ -31,14 +31,13 @@
   <p>Deliver device-down and recovery alerts from Grafana Cloud to a private Telegram chat.</p>
 
   <section class="card next">
-    <strong>Deployment status:</strong> Pi-hole, cam1, and cam2 probes are live in Kubernetes. Frigate is currently unreachable at <code>192.168.0.35:8971</code>, so it will alert as soon as Grafana and Telegram routing are provisioned.
+    <strong>Deployment status:</strong> cam1 and cam2 probes are live in Kubernetes. Frigate is currently unreachable at <code>192.168.0.35:8971</code>, so it will alert as soon as Grafana and Telegram routing are provisioned.
   </section>
 
   <h2>What will alert</h2>
   <table>
     <thead><tr><th>Service</th><th>Target</th><th>Check</th><th>Alert condition</th></tr></thead>
     <tbody>
-      <tr><td>Pi-hole</td><td><code>main-pi</code> / <code>192.168.0.15:8880</code></td><td>Host metrics already remote-written to Grafana Cloud</td><td>No host metrics for 5 minutes</td></tr>
       <tr><td>Frigate</td><td><code>frigate</code> / <code>192.168.0.35:8971</code></td><td>HTTP probe of Frigate web UI</td><td>Probe fails for 5 minutes</td></tr>
       <tr><td>Camera 1</td><td><code>cam1</code> / <code>192.168.0.38:554</code></td><td>TCP RTSP probe</td><td>Probe fails for 5 minutes</td></tr>
       <tr><td>Camera 2</td><td><code>cam2</code> / <code>192.168.0.37:8554</code></td><td>TCP RTSP probe</td><td>Probe fails for 5 minutes</td></tr>

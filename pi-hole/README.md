@@ -34,5 +34,3 @@ kubectl apply -f pi-hole/
 kubectl get pods -n hole
 kubectl get svc -n hole
 ```
-
-Use [`ansible/grafana_cloud_metrics.yml`](../ansible/grafana_cloud_metrics.yml) to send metrics from the standalone Pi-hole host to Grafana Cloud.

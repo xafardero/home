@@ -6,7 +6,6 @@ Blackbox Exporter probes LAN services every 60 seconds. Grafana Alloy remote-wri
 
 | Name | Target | Check |
 | --- | --- | --- |
-| Pi-hole | `192.168.0.15:8880/admin/` | HTTP 2xx |
 | Frigate | `192.168.0.35:8971/` | HTTP 2xx |
 | cam1 | `192.168.0.38:554` | TCP connect |
 | cam2 | `192.168.0.37:8554` | TCP connect |

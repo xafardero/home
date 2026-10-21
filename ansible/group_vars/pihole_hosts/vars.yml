@@ -1,12 +1,4 @@
 ---
-# Pi-hole exporter (https://github.com/eko/pihole-exporter)
-pihole_exporter_version: "1.2.0"
-pihole_exporter_port: 9617
-pihole_hostname: "127.0.0.1"
-pihole_port: 8880
-pihole_protocol: "http"
-pihole_password: "{{ vault_pihole_password }}"
-
 # Private names served only by Pi-hole on the home LAN.
 pihole_local_dns_records:
   # Traefik terminates the publicly trusted TLS certificate on these LAN IPs.
@@ -22,9 +14,3 @@ pihole_local_dns_records:
     address: 192.168.0.38
   - name: cam2.home.xafardero.us
     address: 192.168.0.37
-
-# Grafana Cloud Prometheus (Mimir) remote_write target.
-# Get these from the Grafana Cloud portal: Connections > Add new connection > Hosted Prometheus metrics > Details.
-grafana_cloud_prometheus_url: "https://prometheus-prod-67-prod-us-west-0.grafana.net/api/prom/push"
-grafana_cloud_instance_id: "3526378"
-grafana_cloud_api_key: "{{ vault_grafana_cloud_api_key }}"

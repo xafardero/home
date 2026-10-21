@@ -1,0 +1,44 @@
+---
+- name: Remove Pi-hole metrics shipping to Grafana Cloud
+  hosts: pihole_hosts
+  become: true
+
+  tasks:
+    - name: Stop and disable Grafana Alloy
+      systemd:
+        name: alloy
+        enabled: false
+        state: stopped
+      failed_when: false
+
+    - name: Stop and disable Pi-hole exporter
+      systemd:
+        name: pihole_exporter
+        enabled: false
+        state: stopped
+      failed_when: false
+
+    - name: Remove Grafana Alloy
+      apt:
+        name: alloy
+        state: absent
+        purge: true
+
+    - name: Remove Pi-hole exporter files
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /usr/local/bin/pihole_exporter
+        - /etc/pihole_exporter
+        - /etc/systemd/system/pihole_exporter.service
+
+    - name: Remove Pi-hole exporter user
+      user:
+        name: pihole_exporter
+        state: absent
+        remove: true
+
+    - name: Reload systemd
+      systemd:
+        daemon_reload: true
