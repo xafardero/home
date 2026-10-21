@@ -10,7 +10,8 @@ Declarative configuration for a Raspberry Pi home lab. Kubernetes services use r
 | [`cert-manager/`](cert-manager/README.md) | Let's Encrypt issuers using Cloudflare DNS-01. |
 | [`metallb/`](metallb/README.md) | LoadBalancer address pools. |
 | [`traefik/`](traefik/README.md) | k3s-managed ingress controller notes. |
-| [`monitoring/availability/`](monitoring/availability/README.md) | LAN availability probes and Grafana Cloud remote-write. |
+| [`monitoring/availability/`](monitoring/availability/README.md) | LAN availability probes and host-metric remote-write to Grafana Cloud. |
+| [`grafana/host-metrics-dashboard/`](grafana/host-metrics-dashboard/README.md) | Versioned Grafana dashboard for LAN host metrics. |
 
 Application and proxy directories have their own README: `frigate/`, `hola/`, `home/`, `nas/`, `pi-hole/`, `pihole-proxy/`, and `xabits/`.
 

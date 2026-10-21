@@ -4,7 +4,7 @@ Playbooks here configure machines outside Kubernetes. Inventory groups and their
 
 | Playbook | Target group | Purpose |
 | --- | --- | --- |
-| `pi_config.yml` | `raspberry_pis` | Install node_exporter for in-cluster Prometheus. |
+| `pi_config.yml` | `host_metrics` | Install node_exporter on hosts whose metrics are sent to Grafana Cloud. |
 | `grafana_cloud_metrics.yml` | `pihole_hosts` | Send host and Pi-hole metrics to Grafana Cloud. |
 | `pihole_local_dns.yml` | `pihole_hosts` | Manage LAN-only Pi-hole DNS records. |
 | `camera_capture.yml` | `camera_capture_hosts` | Publish Pi Camera video as RTSP through mediamtx. |

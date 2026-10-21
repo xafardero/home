@@ -45,6 +45,23 @@ data:
       forward_to = [prometheus.remote_write.grafana_cloud.receiver]
     }
 
+    // Host metrics from node_exporter. Add future LAN devices here with a
+    // stable `host` label so the Grafana dashboard can filter by device.
+    prometheus.scrape "host_metrics" {
+      targets = [
+        {
+          "__address__" = "192.168.0.15:9100",
+          "host"        = "main-pi",
+        },
+        {
+          "__address__" = "192.168.0.37:9100",
+          "host"        = "zero-three",
+        },
+      ]
+      scrape_interval = "15s"
+      forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+    }
+
     prometheus.remote_write "grafana_cloud" {
       endpoint {
         url = env("GRAFANA_CLOUD_PROMETHEUS_URL")

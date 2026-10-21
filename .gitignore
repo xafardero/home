@@ -7,3 +7,7 @@ grafana/availability-alerting/terraform.tfvars
 grafana/availability-alerting/*.tfstate
 grafana/availability-alerting/*.tfstate.*
 grafana/availability-alerting/.terraform/
+grafana/host-metrics-dashboard/terraform.tfvars
+grafana/host-metrics-dashboard/*.tfstate
+grafana/host-metrics-dashboard/*.tfstate.*
+grafana/host-metrics-dashboard/.terraform/

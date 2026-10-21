@@ -1,48 +1,81 @@
-- name: Install node_exporter on Raspberry Pis
-  hosts: raspberry_pis
-  become: yes
+---
+- name: Install node_exporter on monitored hosts
+  hosts: host_metrics
+  become: true
+  vars:
+    node_exporter_version: "1.9.1"
+    node_exporter_architectures:
+      aarch64: arm64
+      armv6l: armv6
+      armv7l: armv7
+
   tasks:
+    - name: Select node_exporter architecture
+      set_fact:
+        node_exporter_arch: "{{ node_exporter_architectures[ansible_architecture] | default('') }}"
+
+    - name: Fail on unsupported architecture
+      assert:
+        that: node_exporter_arch | length > 0
+        fail_msg: "Unsupported architecture for node_exporter: {{ ansible_architecture }}"
+
     - name: Create a user for node_exporter
       user:
         name: node_exporter
         shell: /usr/sbin/nologin
+        system: true
 
     - name: Download node_exporter binary
       get_url:
-        url: https://github.com/prometheus/node_exporter/releases/download/v1.9.1/node_exporter-1.9.1.linux-armv7.tar.gz
+        url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_arch }}.tar.gz"
         dest: /tmp/node_exporter.tar.gz
+        mode: "0644"
 
     - name: Extract node_exporter
       unarchive:
         src: /tmp/node_exporter.tar.gz
         dest: /opt/
-        remote_src: yes
+        remote_src: true
 
-    - name: Move binary to /usr/local/bin
+    - name: Install node_exporter binary
       copy:
-        remote_src: yes
-        src: /opt/node_exporter-1.9.1.linux-armv7/node_exporter
+        remote_src: true
+        src: "/opt/node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_arch }}/node_exporter"
         dest: /usr/local/bin/node_exporter
-        mode: '0755'
+        owner: root
+        group: root
+        mode: "0755"
+      notify: restart node_exporter
 
-    - name: Create systemd service file
+    - name: Create node_exporter systemd service
       copy:
         dest: /etc/systemd/system/node_exporter.service
+        mode: "0644"
         content: |
           [Unit]
-          Description=Node Exporter
-          After=network.target
+          Description=Prometheus Node Exporter
+          After=network-online.target
+          Wants=network-online.target
 
           [Service]
           User=node_exporter
-          ExecStart=/usr/local/bin/node_exporter
+          ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+          Restart=on-failure
 
           [Install]
-          WantedBy=default.target
+          WantedBy=multi-user.target
+      notify: restart node_exporter
 
-    - name: Reload systemd and enable/start node_exporter
+    - name: Enable and start node_exporter
       systemd:
-        daemon_reload: yes
+        daemon_reload: true
         name: node_exporter
-        enabled: yes
+        enabled: true
         state: started
+
+  handlers:
+    - name: restart node_exporter
+      systemd:
+        daemon_reload: true
+        name: node_exporter
+        state: restarted

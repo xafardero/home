@@ -11,6 +11,26 @@ Blackbox Exporter probes LAN services every 60 seconds. Grafana Alloy remote-wri
 | cam1 | `192.168.0.38:554` | TCP connect |
 | cam2 | `192.168.0.37:8554` | TCP connect |
 
+## Host metrics
+
+Grafana Alloy also scrapes `node_exporter` every 15 seconds and remote-writes
+CPU, memory, disk, uptime, and other host metrics to Grafana Cloud.
+
+| Host | Target | Dashboard label |
+| --- | --- | --- |
+| main-pi | `192.168.0.15:9100` | `main-pi` |
+| zero-three | `192.168.0.37:9100` | `zero-three` |
+
+Install or update the exporters before applying the Alloy configuration:
+
+```bash
+ansible-playbook -i ansible/inventory.ini ansible/pi_config.yml
+```
+
+Add later devices to both `[host_metrics]` in `ansible/inventory.ini` and the
+`prometheus.scrape "host_metrics"` target list in `alloy-config-map.yml`.
+Each target needs a unique, stable `host` label.
+
 ## Deploy
 
 1. Create the ignored Grafana Cloud secret from the example:
