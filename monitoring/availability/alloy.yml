@@ -13,6 +13,8 @@ spec:
       labels:
         app.kubernetes.io/name: availability-alloy
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: main-pi
       containers:
         - name: alloy
           image: grafana/alloy:v1.7.5

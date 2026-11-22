@@ -13,6 +13,15 @@ data:
           method: GET
           preferred_ip_protocol: ip4
           valid_status_codes: [200, 301, 302]
+      https_2xx_insecure:
+        prober: http
+        timeout: 10s
+        http:
+          method: GET
+          preferred_ip_protocol: ip4
+          valid_status_codes: [200, 301, 302]
+          tls_config:
+            insecure_skip_verify: true
       tcp_connect:
         prober: tcp
         timeout: 10s

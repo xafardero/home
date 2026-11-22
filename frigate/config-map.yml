@@ -1,0 +1,53 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frigate-config
+  namespace: frigate
+data:
+  config.yml: |
+    mqtt:
+      enabled: false
+
+    detectors:
+      cpu:
+        type: cpu
+
+    go2rtc:
+      streams:
+        cam1:
+          - rtsp://192.168.0.38/ch0_0.h264
+        cam2:
+          - rtsp://192.168.0.37:8554/cam2
+
+    cameras:
+      cam1:
+        ffmpeg:
+          inputs:
+            - path: rtsp://127.0.0.1:8554/cam1
+              roles:
+                - detect
+        detect:
+          enabled: false
+          width: 1280
+          height: 720
+          fps: 5
+        record:
+          enabled: false
+        snapshots:
+          enabled: false
+      cam2:
+        ffmpeg:
+          inputs:
+            - path: rtsp://127.0.0.1:8554/cam2
+              roles:
+                - detect
+        detect:
+          enabled: false
+          width: 1280
+          height: 720
+          fps: 5
+        record:
+          enabled: false
+        snapshots:
+          enabled: false

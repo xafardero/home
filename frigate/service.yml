@@ -5,6 +5,8 @@ metadata:
   name: frigate-backend
   namespace: frigate
 spec:
+  selector:
+    app: frigate
   ports:
     - name: https
       port: 443

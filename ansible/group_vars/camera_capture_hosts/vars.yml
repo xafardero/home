@@ -12,6 +12,6 @@ camera_path: cam2
 # is not an extra load on the Pi - it was just being downscaled to 720p before.
 camera_width: 1920
 camera_height: 1080
-camera_framerate: 30
-camera_bitrate: 6000000
+camera_framerate: 15
+camera_bitrate: 3000000
 camera_rotation: 180

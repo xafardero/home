@@ -5,7 +5,7 @@ pihole_local_dns_records:
   - name: xafardero.us
     address: 192.168.0.203
   - name: frigate.home.xafardero.us
-    address: 192.168.0.200
+    address: 192.168.0.202
   - name: nas.home.xafardero.us
     address: 192.168.0.200
   - name: pi.home.xafardero.us

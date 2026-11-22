@@ -31,14 +31,14 @@
   <p>Deliver device-down and recovery alerts from Grafana Cloud to a private Telegram chat.</p>
 
   <section class="card next">
-    <strong>Deployment status:</strong> cam1 and cam2 probes are live in Kubernetes. Frigate is currently unreachable at <code>192.168.0.35:8971</code>, so it will alert as soon as Grafana and Telegram routing are provisioned.
+    <strong>Deployment status:</strong> Frigate, cam1, and cam2 probes are live in Kubernetes. Grafana and Telegram routing still need provisioning.
   </section>
 
   <h2>What will alert</h2>
   <table>
     <thead><tr><th>Service</th><th>Target</th><th>Check</th><th>Alert condition</th></tr></thead>
     <tbody>
-      <tr><td>Frigate</td><td><code>frigate</code> / <code>192.168.0.35:8971</code></td><td>HTTP probe of Frigate web UI</td><td>Probe fails for 5 minutes</td></tr>
+      <tr><td>Frigate</td><td><code>frigate</code> / <code>frigate-backend.frigate.svc.cluster.local:443</code></td><td>HTTPS probe of Frigate web UI</td><td>Probe fails for 5 minutes</td></tr>
       <tr><td>Camera 1</td><td><code>cam1</code> / <code>192.168.0.38:554</code></td><td>TCP RTSP probe</td><td>Probe fails for 5 minutes</td></tr>
       <tr><td>Camera 2</td><td><code>cam2</code> / <code>192.168.0.37:8554</code></td><td>TCP RTSP probe</td><td>Probe fails for 5 minutes</td></tr>
     </tbody>
@@ -64,7 +64,7 @@
   <p><strong>Secret handling:</strong> bot token and chat ID must not be committed to this public repository. Configure them directly in Grafana Cloud, or keep them in the existing ignored local vault pattern.</p>
 
   <h2>Notification examples</h2>
-  <div class="card"><strong>FIRING — Frigate unavailable</strong><br><code>Target: http://192.168.0.35:8971<br>Duration: 5m<br>Action: check power, network, then Docker container status.</code></div>
+  <div class="card"><strong>FIRING — Frigate unavailable</strong><br><code>Target: https://frigate-backend.frigate.svc.cluster.local:443<br>Duration: 5m<br>Action: check the Frigate pod, service, and deployment status.</code></div>
   <div class="card"><strong>RESOLVED — Frigate available</strong><br><code>Target recovered after 8m.</code></div>
 
   <h2>Deployment checklist</h2>

@@ -13,6 +13,8 @@ spec:
       labels:
         app.kubernetes.io/name: blackbox-exporter
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: main-pi
       containers:
         - name: blackbox-exporter
           image: quay.io/prometheus/blackbox-exporter:v0.26.0

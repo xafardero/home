@@ -1,21 +1,20 @@
 # Frigate HTTPS proxy
 
-Traefik exposes the Frigate UI at `https://frigate.home.xafardero.us`. HTTP redirects to HTTPS. Do not use Frigate's direct `https://192.168.0.35:8971` address because it uses a self-signed certificate.
+Frigate runs in Kubernetes with live view and detection enabled; recording and snapshots are disabled. Traefik exposes its UI at `https://frigate.home.xafardero.us` and terminates the Let's Encrypt certificate before forwarding HTTPS to Frigate's authenticated port `8971`.
 
-The proxy terminates the Let's Encrypt certificate and sends HTTPS to the external Frigate endpoint at `192.168.0.35:8971`. Pi-hole maps the private name to reachable Traefik address `192.168.0.200`.
+Pi-hole maps the private name to the dedicated Traefik LoadBalancer IP `192.168.0.202`. Do not use Frigate's pod IP or its self-signed HTTPS endpoint directly.
 
 ## Deploy
 
 ```bash
 kubectl apply -f frigate/
 ansible-playbook -i ansible/inventory.ini ansible/pihole_local_dns.yml
-kubectl get endpointslice -n frigate frigate-backend
+kubectl get deployment,pod,pvc -n frigate
 kubectl get certificate -n frigate frigate-tls
 ```
 
-The Frigate Docker host itself is configured by `ansible/frigate.yml`; install the required collection first:
+The first startup creates the Frigate `admin` user and logs its generated password. Retrieve it with:
 
 ```bash
-ansible-galaxy collection install -r ansible/requirements.yml
-ansible-playbook -i ansible/inventory.ini ansible/frigate.yml
+kubectl logs -n frigate deployment/frigate | grep -A4 "Created a default user"
 ```
