@@ -54,12 +54,12 @@ Conventions to preserve:
 
 ## Ansible structure (`ansible/`)
 
-Playbooks target hosts *outside* Kubernetes, defined in `ansible/inventory.ini` groups: `raspberry_pis`, `pihole_hosts`, `camera_hosts`, `camera_capture_hosts`. Per-group variables live in `ansible/group_vars/<group>/vars.yml`.
+Playbooks target hosts *outside* Kubernetes, defined in `ansible/inventory.ini` groups: `raspberry_pis`, `pihole_hosts`, and `camera_capture_hosts`. Per-group variables live in `ansible/group_vars/<group>/vars.yml`.
 
 - `pi_config.yml` — installs `node_exporter` on `raspberry_pis`, scraped by in-cluster Prometheus.
 - `grafana_cloud_metrics.yml` — ships host + Pi-hole metrics from `pihole_hosts` to Grafana Cloud.
 - `camera_capture.yml` — on `camera_capture_hosts` (Pi Zero + Pi Camera), replaces motionEye with hardware `rpicam-vid` → `ffmpeg` remux → mediamtx RTSP (no software transcoding; a Pi Zero core can't do it in real time).
-- `frigate.yml` — deploys Frigate (NVR, live-view only, recording disabled) on `camera_hosts` via Docker. This is the one playbook that installs Docker; everything else installs native binaries/systemd units. Requires `ansible-galaxy collection install -r ansible/requirements.yml` first.
+- Frigate runs in Kubernetes from the raw manifests in `frigate/` (live view only; recording disabled). It uses a `local-path` PVC for its configuration/database and is currently pinned to `main-pi` because cross-node pod networking to `pi-worker-01` needs remediation before it can safely serve ingress traffic.
 
 Run a playbook:
 ```bash
@@ -73,3 +73,7 @@ This repo is public — real credentials never get committed. Group vars needing
 cp ansible/group_vars/pihole_hosts/vault.yml.example ansible/group_vars/pihole_hosts/vault.yml
 ```
 If `vault.yml` ever shows up in `git status` as anything other than ignored, stop and check `.gitignore` before committing.
+
+### Public-repository commit gate
+
+Assume **everything in this repository will be public**. Before every commit, inspect the staged diff for credentials and home-security-sensitive data. Do not commit API keys, passwords, tokens, private keys, certificates, Cloudflare credentials, internal access details, camera feeds, precise home/network topology beyond what is intentionally public, or any data that could compromise the home or its occupants. Remove or replace sensitive values with documented placeholders, ensure local secret files are gitignored, and run the repository's secret scan before committing.
