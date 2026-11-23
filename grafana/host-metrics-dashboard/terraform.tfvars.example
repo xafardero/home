@@ -1,3 +1,0 @@
-grafana_url                   = "https://your-stack.grafana.net"
-grafana_service_account_token = "replace-with-a-service-account-token"
-prometheus_datasource_uid     = "grafanacloud-prom"

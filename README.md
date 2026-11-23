@@ -1,19 +1,18 @@
 # Home Lab Infrastructure
 
-Declarative configuration for a Raspberry Pi home lab. Kubernetes services use raw manifests; hosts outside Kubernetes use Ansible. This public repository must never contain passwords, API tokens, real Kubernetes Secrets, or Terraform state.
+Declarative configuration for a Raspberry Pi home lab. Kubernetes services use raw manifests; hosts outside Kubernetes use Ansible. This public repository must never contain passwords, API tokens, or real Kubernetes Secrets.
 
 ## Start here
 
 | Area | Purpose |
 | --- | --- |
 | [`ansible/`](ansible/README.md) | Configure Pi nodes, the standalone Pi-hole, and cameras. |
-| [`cert-manager/`](cert-manager/README.md) | Let's Encrypt issuers using Cloudflare DNS-01. |
-| [`metallb/`](metallb/README.md) | LoadBalancer address pools. |
-| [`traefik/`](traefik/README.md) | k3s-managed ingress controller notes. |
-| [`monitoring/availability/`](monitoring/availability/README.md) | LAN availability probes and host-metric remote-write to Grafana Cloud. |
-| [`grafana/host-metrics-dashboard/`](grafana/host-metrics-dashboard/README.md) | Versioned Grafana dashboard for LAN host metrics. |
+| [`kubernetes/platform/cert-manager/`](kubernetes/platform/cert-manager/README.md) | Let's Encrypt issuers using Cloudflare DNS-01. |
+| [`kubernetes/platform/metallb/`](kubernetes/platform/metallb/README.md) | LoadBalancer address pools. |
+| [`kubernetes/platform/traefik/`](kubernetes/platform/traefik/README.md) | k3s-managed ingress controller notes. |
+| [`kubernetes/observability/`](kubernetes/observability/) | Local Prometheus, Grafana, availability probes, and kube-state-metrics. |
 
-Application and proxy directories have their own README: `frigate/`, `hola/`, `home/`, `nas/`, `pi-hole/`, `pihole-proxy/`, and `xabits/`.
+Application directories are in [`kubernetes/apps/`](kubernetes/apps/): `frigate/`, `hola/`, `home/`, `nas/`, `pi-hole/`, `pihole-proxy/`, and `xabits/`.
 
 ## Deploy a Kubernetes service
 
@@ -56,7 +55,7 @@ Copy an applicable `ansible/group_vars/<group>/vault.yml.example` to local `vaul
 yamllint -f github .
 
 find . -name '*.yml' -o -name '*.yaml' \
-  | grep -v './monitoring/loki/' | grep -v './ansible/' \
+  | grep -v './ansible/' \
   | grep -v './harbor/values.yml' | grep -v './.github/' | grep -v './.yamllint' \
   | xargs kubeconform -summary -output json -ignore-missing-schemas \
       -schema-location default \

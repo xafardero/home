@@ -43,7 +43,6 @@ jobs:
       - name: Validate Kubernetes manifests
         run: |
           find . -name '*.yml' -o -name '*.yaml' \
-            | grep -v './monitoring/loki/' \
             | grep -v './ansible/' \
             | grep -v './harbor/values.yml' \
             | grep -v './.github/' \

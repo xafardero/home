@@ -4,6 +4,8 @@ pihole_local_dns_records:
   # Traefik terminates the publicly trusted TLS certificate on these LAN IPs.
   - name: xafardero.us
     address: 192.168.0.203
+  - name: grafana.xafardero.us
+    address: 192.168.0.204
   - name: frigate.home.xafardero.us
     address: 192.168.0.202
   - name: nas.home.xafardero.us
