@@ -1,0 +1,41 @@
+---
+- name: Install Herdr on remote development hosts
+  hosts: herdr_hosts
+  become: true
+  vars:
+    herdr_version: "0.9.5"
+    herdr_architectures:
+      aarch64: aarch64
+      x86_64: x86_64
+    herdr_checksums:
+      aarch64: "17d7536f2da50859523680ef279dffcac8e4a235f4e46fe8da6c2ec44141897c"
+      x86_64: "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d"
+
+  tasks:
+    - name: Select Herdr architecture
+      ansible.builtin.set_fact:
+        herdr_arch: "{{ herdr_architectures[ansible_facts['architecture']] | default('') }}"
+
+    - name: Fail on unsupported architecture
+      ansible.builtin.assert:
+        that: herdr_arch | length > 0
+        fail_msg: "Unsupported architecture for Herdr: {{ ansible_facts['architecture'] }}"
+
+    - name: Install Herdr binary
+      ansible.builtin.get_url:
+        url: "https://github.com/herdrdev/herdr/releases/download/v{{ herdr_version }}/herdr-linux-{{ herdr_arch }}"
+        dest: /usr/local/bin/herdr
+        checksum: "sha256:{{ herdr_checksums[herdr_arch] }}"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Verify installed Herdr version
+      ansible.builtin.command: /usr/local/bin/herdr --version
+      changed_when: false
+      register: herdr_installed_version
+
+    - name: Assert requested Herdr version is installed
+      ansible.builtin.assert:
+        that: herdr_installed_version.stdout == 'herdr ' ~ herdr_version
+        fail_msg: "Installed Herdr version differs: {{ herdr_installed_version.stdout }}"
