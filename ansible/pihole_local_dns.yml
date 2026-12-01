@@ -7,7 +7,8 @@
     - name: Install managed local DNS records
       template:
         src: templates/pihole-custom.list.j2
-        dest: /etc/pihole/hosts/custom.list
+        # Pi-hole v6 regenerates custom.list from its own configuration.
+        dest: /etc/pihole/hosts/ansible.list
         owner: root
         group: root
         mode: "0644"
